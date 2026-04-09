@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>AI Problem Solver</title>
+
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background-image: url("./bg.jpg");
+      background-size: cover;
+      background-position: center;
+      font-family: Arial;
+      color: white;
+    }
+
+    .container {
+      width: 400px;
+      margin: 50px auto;
+      background: rgba(0,0,0,0.8);
+      padding: 20px;
+      border-radius: 15px;
+    }
+
+    h1 {
+      text-align: center;
+    }
+
+    button, input {
+      padding: 10px;
+      margin: 5px;
+      border-radius: 5px;
+      border: none;
+    }
+
+    button {
+      background: #4CAF50;
+      color: white;
+      cursor: pointer;
+    }
+
+    #subjects, #questionBox {
+      display: none;
+      text-align: center;
+    }
+
+    #chat {
+      height: 300px;
+      overflow-y: auto;
+      background: #111;
+      padding: 10px;
+      border-radius: 10px;
+      margin-top: 15px;
+    }
+
+    .user {
+      text-align: right;
+      margin: 10px;
+    }
+
+    .user span {
+      background: #4CAF50;
+      padding: 8px 12px;
+      border-radius: 15px;
+      display: inline-block;
+    }
+
+    .ai {
+      text-align: left;
+      margin: 10px;
+    }
+
+    .ai span {
+      background: #333;
+      padding: 8px 12px;
+      border-radius: 15px;
+      display: inline-block;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1>AI Problem Solver</h1>
+
+  <!-- Step 1 -->
+  <button onclick="showSubjects()">General</button>
+
+  <!-- Step 2 -->
+  <div id="subjects">
+    <h3>Select Subject</h3>
+    <button onclick="selectSubject('math')">Maths</button>
+    <button onclick="selectSubject('physics')">Physics</button>
+    <button onclick="selectSubject('chemistry')">Chemistry</button>
+    <button onclick="selectSubject('english')">English</button>
+  </div>
+
+  <!-- Step 3 -->
+  <div id="questionBox">
+    <input type="text" id="question" placeholder="Enter your question">
+    <br>
+    <button onclick="solve()">Submit</button>
+
+    <div id="chat"></div>
+
+    <!-- ✅ ONLY ONE LOGOUT BUTTON -->
+    <button onclick="logout()">Logout</button>
+  </div>
+
+</div>
+
+<script>
+let subject = "";
+
+function showSubjects() {
+  document.getElementById("subjects").style.display = "block";
+}
+
+function selectSubject(sub) {
+  subject = sub;
+  document.getElementById("questionBox").style.display = "block";
+}
+
+// ✅ FIXED LOGOUT FUNCTION
+function logout() {
+  subject = "";
+
+  document.getElementById("questionBox").style.display = "none";
+  document.getElementById("subjects").style.display = "none";
+
+  document.getElementById("chat").innerHTML = "";
+  document.getElementById("question").value = "";
+}
+
+async function solve() {
+  const question = document.getElementById("question").value;
+  const chat = document.getElementById("chat");
+
+  if (!question) return;
+
+  chat.innerHTML += `<div class="user"><span>${question}</span></div>`;
+  chat.innerHTML += `<div class="ai" id="loading"><span>Thinking...</span></div>`;
+
+  chat.scrollTop = chat.scrollHeight;
+
+  const response = await fetch("http://localhost:3000/solve", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ question, subject })
+  });
+
+  const data = await response.json();
+
+  document.getElementById("loading").remove();
+
+  chat.innerHTML += `<div class="ai"><span>${data.answer}</span></div>`;
+
+  chat.scrollTop = chat.scrollHeight;
+
+  document.getElementById("question").value = "";
+}
+
+// ENTER KEY
+document.getElementById("question").addEventListener("keypress", function(e) {
+  if (e.key === "Enter") {
+    solve();
+  }
+});
+</script>
+
+</body>
+</html>
